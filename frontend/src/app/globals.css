@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* ============================================
+   FinSight Design System — Black & White
+   ============================================ */
+
+:root {
+  /* Ink (text & accent) */
+  --ink:           #0A0A0B;
+  --ink-secondary: #3D3D40;
+  --ink-muted:     #8A8A8E;
+  --ink-faint:     #B4B4B8;
+
+  /* Surfaces */
+  --surface:        #FFFFFF;
+  --surface-raised: #F7F7F8;
+  --surface-sunken: #F0F0F2;
+  --surface-hover:  #EBEBED;
+
+  /* Borders */
+  --border:        #E4E4E7;
+  --border-active: #0A0A0B;
+
+  /* Semantic */
+  --error:         #DC2626;
+  --error-soft:    #FEF2F2;
+
+  /* Radii */
+  --radius:    16px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+}
+
+@theme inline {
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+  --font-body: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+}
+
+/* Selection */
+::selection {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Utility classes */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* iOS safe area support */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
