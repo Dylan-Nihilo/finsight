@@ -1,0 +1,18 @@
+[Unit]
+Description=FinSight Backend (FastAPI)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/finsight/backend
+EnvironmentFile=/opt/finsight/.env
+ExecStart=/opt/finsight/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

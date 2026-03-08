@@ -1,0 +1,20 @@
+[Unit]
+Description=FinSight Frontend (Next.js)
+After=finsight-backend.service
+Requires=finsight-backend.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/finsight/frontend
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/npx next start --port 3000
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
