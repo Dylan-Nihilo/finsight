@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.next/
+data/parsed/
+data/cache/
+data/chroma/
+backend/.venv/
+*.egg-info/
+dist/
+.DS_Store
