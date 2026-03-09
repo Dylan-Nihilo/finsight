@@ -20,11 +20,15 @@ export async function checkReady(): Promise<boolean> {
   }
 }
 
-export async function* streamChat(question: string, company?: string) {
+export async function* streamChat(
+  question: string,
+  company?: string,
+  history?: { role: string; content: string }[]
+) {
   const resp = await fetch(`${API_BASE}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, company }),
+    body: JSON.stringify({ question, company, history: history ?? [] }),
   });
 
   const reader = resp.body?.getReader();

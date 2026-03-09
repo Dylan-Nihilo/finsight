@@ -15,9 +15,11 @@ async def chat(request: ChatRequest):
     if rag_service is None:
         return {"error": "Service not initialized. Please wait for PDF processing to complete."}
 
+    history = [{"role": h.role, "content": h.content} for h in request.history]
     stream, sources = rag_service.query(
         question=request.question,
         company_filter=request.company,
+        history=history,
     )
 
     def event_stream():

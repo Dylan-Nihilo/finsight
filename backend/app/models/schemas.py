@@ -2,9 +2,15 @@ from pydantic import BaseModel
 from typing import Optional
 
 
+class HistoryMessage(BaseModel):
+    role: str  # "user" | "assistant"
+    content: str
+
+
 class ChatRequest(BaseModel):
     question: str
     company: Optional[str] = None
+    history: list[HistoryMessage] = []
 
 
 class Source(BaseModel):

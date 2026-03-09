@@ -55,14 +55,14 @@ class RAGService:
             parts.append(f"{header}\n{chunk['content']}")
         return "\n\n===\n\n".join(parts)
 
-    def query(self, question: str, company_filter: Optional[str] = None):
+    def query(self, question: str, company_filter: Optional[str] = None, history: list[dict] | None = None):
         """Full RAG pipeline: intent → retrieve → generate."""
-        # Step 1: Extract intent
+        # Step 1: Extract intent (no history — keep fast/cheap)
         intent = self.llm.extract_intent(question)
 
         # Short-circuit: chitchat doesn't need RAG
         if intent.get("query_type") == "chitchat":
-            stream = self.llm.generate_chitchat_stream(question, self.doc_summary)
+            stream = self.llm.generate_chitchat_stream(question, self.doc_summary, history=history)
             return stream, []
 
         # Step 2: Determine company filter
@@ -86,6 +86,6 @@ class RAGService:
         context = self._format_context(all_chunks)
 
         # Step 5: Generate answer (returns stream)
-        stream = self.llm.generate_answer_stream(question, context, self.doc_summary)
+        stream = self.llm.generate_answer_stream(question, context, self.doc_summary, history=history)
 
         return stream, all_chunks

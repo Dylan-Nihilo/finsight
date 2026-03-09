@@ -24,6 +24,9 @@ export function useChat({ conversationId, initialMessages, onPersist }: UseChatO
   const loadingRef = useRef(false);
   loadingRef.current = isLoading;
 
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
   // Reset messages only when conversation switches, but NOT if we're mid-stream
   const prevIdRef = useRef(conversationId);
   useEffect(() => {
@@ -41,6 +44,11 @@ export function useChat({ conversationId, initialMessages, onPersist }: UseChatO
   }, []);
 
   const send = useCallback(async (question: string) => {
+    // Build history from existing messages (exclude streaming/error)
+    const history = messagesRef.current
+      .filter((m) => !m.isStreaming && !m.error && m.content)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     const userMsg: Message = {
       id: genId(),
       role: "user",
@@ -59,7 +67,7 @@ export function useChat({ conversationId, initialMessages, onPersist }: UseChatO
     let sources: Source[] = [];
 
     try {
-      for await (const event of streamChat(question)) {
+      for await (const event of streamChat(question, undefined, history)) {
         if (event.type === "text") {
           content += event.content;
           setMessages((prev) => {

@@ -1,50 +1,16 @@
 "use client";
-import { useState, useMemo, type ReactNode } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { messageVariants, sourceContainerVariants } from "@/lib/animations";
 import FinSightMark from "@/components/shared/FinSightMark";
 import SourceBadge from "./SourceBadge";
 import TypingIndicator from "./TypingIndicator";
+import MarkdownRenderer from "./MarkdownRenderer";
 import type { Message } from "@/lib/types";
 
 interface ChatMessageProps {
   message: Message;
-}
-
-/**
- * Parse inline citations like [公司名，第X页] or [公司名, 第X页]
- * and render them as styled inline badges distinct from body text.
- */
-function renderContent(text: string): ReactNode[] {
-  const citationRegex = /\[([^[\]]+?)[，,]\s*第(\d+)页\]/g;
-  const parts: ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = citationRegex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index));
-    }
-    const company = match[1].trim();
-    const page = match[2];
-    parts.push(
-      <span
-        key={`cite-${match.index}`}
-        className="mx-0.5 inline-flex items-center gap-0.5 rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 align-baseline font-display text-[11px] font-medium text-[var(--ink-muted)]"
-      >
-        {company}
-        <span className="text-[var(--ink-faint)]">p.{page}</span>
-      </span>
-    );
-    lastIndex = match.index + match[0].length;
-  }
-
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex));
-  }
-
-  return parts.length > 0 ? parts : [text];
 }
 
 function UserAvatar() {
@@ -69,11 +35,6 @@ export default function ChatMessage({ message }: ChatMessageProps) {
     !isUser && !message.isStreaming && message.sources && message.sources.length > 0;
   const [sourcesOpen, setSourcesOpen] = useState(false);
 
-  const renderedContent = useMemo(() => {
-    if (!message.content || isUser) return null;
-    return renderContent(message.content);
-  }, [message.content, isUser]);
-
   return (
     <motion.div
       variants={messageVariants}
@@ -90,20 +51,22 @@ export default function ChatMessage({ message }: ChatMessageProps) {
       <div className={`min-w-0 max-w-[85%] sm:max-w-[75%] ${isUser ? "items-end" : "items-start"}`}>
         {/* Bubble */}
         <div
-          className={`whitespace-pre-wrap rounded-[var(--radius)] px-4 py-3 text-[14px] leading-relaxed ${
+          className={`rounded-[var(--radius)] px-4 py-3 text-[14px] leading-relaxed ${
             isUser
-              ? "bg-[var(--ink)] text-white"
+              ? "whitespace-pre-wrap bg-[var(--ink)] text-white"
               : message.error
                 ? "border border-[var(--error)]/20 bg-[var(--error-soft)] text-[var(--ink)]"
                 : "bg-[var(--surface-raised)] text-[var(--ink-secondary)]"
           }`}
         >
-          {isUser
-            ? message.content
-            : message.content
-              ? renderedContent
-              : message.isStreaming && <TypingIndicator />}
-          {message.content && message.isStreaming && (
+          {isUser ? (
+            message.content
+          ) : message.content ? (
+            <MarkdownRenderer content={message.content} />
+          ) : (
+            message.isStreaming && <TypingIndicator />
+          )}
+          {!isUser && message.content && message.isStreaming && (
             <span className="ml-0.5 inline-block h-[14px] w-[2px] animate-pulse bg-[var(--ink-muted)]" />
           )}
         </div>
